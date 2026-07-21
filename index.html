@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Tech Landing Page</title>
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep: #060913;
+            --bg-card: #0f1526;
+            --accent-neon: #00f2fe; 
+            --cta-orange: #ff5e3a;  
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 7%;
+            z-index: 100;
+            background: linear-gradient(to bottom, rgba(6, 9, 19, 0.9), transparent);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .logo span { color: var(--accent-neon); }
+
+        .cta-header-btn {
+            background: var(--cta-orange);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 94, 58, 0.3);
+        }
+
+        /* TRACK CONTAINER */
+        .interactive-container {
+            position: relative;
+            min-height: 300vh;
+        }
+
+        /* FIXED TWO-COLUMN GRID (Prevents Overlapping) */
+        .window-viewport {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Image left column, Text right column */
+            padding: 0 7%;
+            align-items: center;
+            gap: 4rem;
+        }
+
+        /* LEFT COLUMN HOLDER */
+        .left-col {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* IMAGE CONTAINER - Initial State (Centered / Top-ish) */
+        .image-track-zone {
+            position: absolute;
+            width: 120%; /* Large on start */
+            max-width: 600px;
+            aspect-ratio: 4/3;
+            z-index: 10;
+            left: 50%; /* Center position initially */
+            transform: translateX(-50%);
+            transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Shifted State - Safely locked inside Left Column */
+        .image-track-zone.shifted {
+            width: 100%;
+            left: 0;
+            transform: translateX(0);
+        }
+
+        .product-frame {
+            width: 100%;
+            height: 100%;
+            border-radius: 24px;
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .product-image {
+            max-width: 85%;
+            max-height: 85%;
+            object-fit: contain;
+            transition: all 0.4s ease;
+        }
+
+        .ambient-glow {
+            position: absolute;
+            width: 70%;
+            height: 70%;
+            background: var(--accent-neon);
+            filter: blur(100px);
+            opacity: 0.15;
+            pointer-events: none;
+            transition: background 0.5s ease;
+        }
+
+        /* RIGHT COLUMN HOLDER (Text Content) */
+        .right-col {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .scroll-block {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0.05;
+            transform: translateY(40px);
+            transition: all 0.6s ease;
+        }
+
+        .scroll-block.active-block {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* TYPOGRAPHY */
+        .psych-tag {
+            color: var(--accent-neon);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 0.75rem;
+        }
+
+        h1, h2 {
+            font-size: 2.8rem;
+            line-height: 1.2;
+            font-weight: 800;
+            margin-bottom: 1.25rem;
+        }
+
+        .highlight-text {
+            background: linear-gradient(135deg, var(--accent-neon), #0072ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .description-p {
+            font-size: 1.1rem;
+            line-height: 1.65;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .benefit-list {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+
+        .benefit-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.6rem;
+            color: var(--text-main);
+        }
+
+        .benefit-list li::before {
+            content: "✓";
+            color: var(--accent-neon);
+            font-weight: bold;
+        }
+
+        .cta-box {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .primary-action-btn {
+            background: linear-gradient(135deg, var(--cta-orange), #e0431f);
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 12px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            cursor: pointer;
+            width: fit-content;
+            box-shadow: 0 10px 25px rgba(255, 94, 58, 0.4);
+        }
+
+        .scarcity-indicator {
+            font-size: 0.9rem;
+            color: #ef4444;
+            font-weight: 600;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 968px) {
+            .window-viewport {
+                grid-template-columns: 1fr;
+                height: auto;
+                padding-top: 6rem;
+                gap: 2rem;
+            }
+            .interactive-container { min-height: auto; }
+            .left-col { height: 350px; }
+            .image-track-zone {
+                position: relative;
+                left: 0 !important;
+                transform: none !important;
+                width: 100% !important;
+            }
+            .scroll-block {
+                height: auto;
+                padding: 3rem 0;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="logo">NEXUS<span>LABS</span></a>
+        <button class="cta-header-btn">Secure Yours</button>
+    </header>
+
+    <div class="interactive-container">
+        <div class="window-viewport">
+            
+            <!-- LEFT COLUMN: Handles Image Safely -->
+            <div class="left-col">
+                <div class="image-track-zone" id="imageTrack">
+                    <div class="ambient-glow" id="glowBg"></div>
+                    <div class="product-frame">
+                        <img src="https://images.unsplash.com/photo-1603302576837-37561b2e2302?q=80&w=600&auto=format&fit=crop" 
+                             alt="Premium Device Showcase" 
+                             class="product-image" 
+                             id="mainProductImg">
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Handles Text Narrative -->
+            <div class="right-col">
+                
+                <!-- BLOCK 1 -->
+                <div class="scroll-block active-block" id="block1" data-img="https://images.unsplash.com/photo-1603302576837-37561b2e2302?q=80&w=600&auto=format&fit=crop" data-glow="#00f2fe">
+                    <span class="psych-tag">The Next Evolution</span>
+                    <h1>Standard is Obsolete.<br><span>Meet Absolute Power.</span></h1>
+                    <p class="description-p">
+                        Aapka current device aapko slow kar raha hai. Industry limits ko break karne ke liye design kiya gaya yeh machine lag ko zero aur execution ko instantaneous banata hai.
+                    </p>
+                </div>
+
+                <!-- BLOCK 2 -->
+                <div class="scroll-block" id="block2" data-img="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=600&auto=format&fit=crop" data-glow="#ff007f">
+                    <span class="psych-tag">Uncompromising Depth</span>
+                    <h2>Engineered to <br><span class="highlight-text">Command Attention</span></h2>
+                    <p class="description-p">
+                        Isme hai ultra-reactive architecture jo heavy workloads, 4K rendering, aur high-tier processing ko seamlessly handle karta hai. Yeh sirf laptop nahi, status symbol hai.
+                    </p>
+                    <ul class="benefit-list">
+                        <li>Liquid-cooled thermal dynamics</li>
+                        <li>Neural engine for adaptive battery</li>
+                    </ul>
+                </div>
+
+                <!-- BLOCK 3 -->
+                <div class="scroll-block" id="block3" data-img="https://images.unsplash.com/photo-1593642632823-8f785ba67e45?q=80&w=600&auto=format&fit=crop" data-glow="#10b981">
+                    <span class="psych-tag">Ownership Awaits</span>
+                    <h2>Do Not Just Exist.<br><span>Dominate Your Field.</span></h2>
+                    <p class="description-p">
+                        Decision blocks se guzarna band karein. Stock limited hain aur hum is generation ko dobara is keemat par produce nahi karenge.
+                    </p>
+                    <div class="cta-box">
+                        <button class="primary-action-btn">Claim Your Upgrade</button>
+                        <div class="scarcity-indicator">⚡ Only 14 Premium Units Remaining</div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const imageTrack = document.getElementById('imageTrack');
+        const mainProductImg = document.getElementById('mainProductImg');
+        const glowBg = document.getElementById('glowBg');
+        const blocks = document.querySelectorAll('.scroll-block');
+
+        window.addEventListener('scroll', () => {
+            const container = document.querySelector('.interactive-container');
+            const containerTop = container.offsetTop;
+            const containerHeight = container.offsetHeight;
+            const scrollPos = window.scrollY;
+
+            const totalScrollable = containerHeight - window.innerHeight;
+            const progress = Math.min(Math.max((scrollPos - containerTop) / totalScrollable, 0), 1);
+
+            // Shift constraint lock
+            if (progress > 0.08) {
+                imageTrack.classList.add('shifted');
+            } else {
+                imageTrack.classList.remove('shifted');
+            }
+
+            let currentActiveBlock = blocks[0];
+            blocks.forEach((block) => {
+                const rect = block.getBoundingClientRect();
+                if (rect.top <= window.innerHeight / 2 && rect.bottom >= window.innerHeight / 2) {
+                    currentActiveBlock = block;
+                }
+            });
+
+            blocks.forEach(block => {
+                if (block === currentActiveBlock) {
+                    block.classList.add('active-block');
+                    const targetImgSrc = block.getAttribute('data-img');
+                    const targetGlowColor = block.getAttribute('data-glow');
+                    
+                    if (mainProductImg.src !== targetImgSrc) {
+                        mainProductImg.style.opacity = '0';
+                        setTimeout(() => {
+                            mainProductImg.src = targetImgSrc;
+                            mainProductImg.style.opacity = '1';
+                        }, 150);
+                    }
+                    glowBg.style.background = targetGlowColor;
+                } else {
+                    block.classList.remove('active-block');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
